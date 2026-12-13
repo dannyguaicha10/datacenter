@@ -1,0 +1,21 @@
+{% extends "panel.html" %}
+{% block encabezado %}{{ datos.nombre }}{% endblock %}
+{% block contenido %}
+<div class="dato codigo">
+  <div id="foco" class="foco {{ 'encendido' if datos.segundos }}" data-segundos="{{ datos.segundos }}"></div>
+  <h2 id="estado" role="status"></h2>
+  <p id="tiempo"></p>
+  <a class="boton" href="{{ url_for('home.panel') }}">Volver a mis áreas</a>
+</div>
+<script>
+  const foco = document.getElementById("foco");
+  const fin = Date.now() + foco.dataset.segundos * 1000;
+  const pintar = () => {
+    const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
+    foco.classList.toggle("encendido", s > 0);
+    document.getElementById("estado").textContent = s ? "Acceso concedido" : "Acceso finalizado";
+    document.getElementById("tiempo").textContent = s ? `La luz se apaga en ${s} s` : "La luz se apagó.";
+  };
+  pintar(); setInterval(pintar, 250);
+</script>
+{% endblock %}

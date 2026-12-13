@@ -1,0 +1,18 @@
+{% extends "panel.html" %}
+{% block encabezado %}Mis áreas{% endblock %}
+{% block contenido %}
+<section class="rejilla">
+  {% for area in areas %}
+    <div class="dato">
+      <h2>{{ area.nombre }}</h2>
+      <p>{{ area.descripcion }}</p>
+      <form method="post" action="{{ url_for('acceso.iniciar', area_id=area.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="boton">Ingresar</button>
+      </form>
+    </div>
+  {% else %}
+    <p>Todavía no tienes áreas asignadas.</p>
+  {% endfor %}
+</section>
+{% endblock %}

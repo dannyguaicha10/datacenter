@@ -1,0 +1,20 @@
+{% extends "panel.html" %}
+{% block encabezado %}Registros de acceso{% endblock %}
+{% block contenido %}
+<div class="tabla">
+  <table>
+    <tr><th>Fecha</th><th>Usuario</th><th>Área</th><th>Resultado</th><th>Luz</th></tr>
+    {% for r in registros %}
+    <tr>
+      <td>{{ r.fecha.strftime("%d/%m/%Y %H:%M:%S") }}</td>
+      <td>{{ r.usuario }}</td>
+      <td>{{ r.area }}</td>
+      <td><span class="estado {{ 'si' if r.concedido else 'no' }}">{{ r.detalle }}</span></td>
+      <td>{{ ("Encendida" if r.encendida else "Apagada") if r.concedido else "—" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Todavía no hay intentos de acceso.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

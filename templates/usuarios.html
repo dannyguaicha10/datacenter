@@ -1,0 +1,29 @@
+{% extends "panel.html" %}
+{% block encabezado %}Gestión de usuarios{% endblock %}
+{% block contenido %}
+<a class="boton" href="{{ url_for('admin.usuario_form') }}">+ Nuevo usuario</a>
+<div class="tabla">
+  <table>
+    <tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Tarjeta</th><th>Áreas</th><th>Estado</th><th>Acciones</th></tr>
+    {% for u in usuarios %}
+    <tr>
+      <td>{{ u.nombre }}</td>
+      <td>{{ u.usuario }}</td>
+      <td>{{ "Administrador" if u.rol == "admin" else "Usuario" }}</td>
+      <td>{{ u.tarjeta or "—" }}</td>
+      <td>{{ u.areas or "—" }}</td>
+      <td><span class="estado {{ 'si' if u.activo else 'no' }}">{{ "Activo" if u.activo else "Inactivo" }}</span></td>
+      <td class="acciones">
+        <a href="{{ url_for('admin.usuario_form', usuario_id=u.id) }}">Editar</a>
+        {% if u.id != g.usuario.id %}
+        <form method="post" action="{{ url_for('admin.usuario_eliminar', usuario_id=u.id) }}" data-confirmar="¿Eliminar a {{ u.nombre }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="borrar">Eliminar</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

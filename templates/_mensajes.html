@@ -1,0 +1,3 @@
+{% for tipo, texto in get_flashed_messages(with_categories=true) %}
+  <div class="aviso {{ tipo }}" role="alert">{{ texto }}</div>
+{% endfor %}

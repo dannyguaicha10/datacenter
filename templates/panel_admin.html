@@ -1,0 +1,9 @@
+{% extends "panel.html" %}
+{% block encabezado %}Panel del administrador{% endblock %}
+{% block contenido %}
+<section class="rejilla">
+  <div class="dato"><strong>{{ resumen.usuarios }}</strong>Usuarios</div>
+  <div class="dato"><strong>{{ resumen.areas }}</strong>Áreas</div>
+  <div class="dato"><strong>{{ resumen.accesos }}</strong>Intentos de acceso</div>
+</section>
+{% endblock %}

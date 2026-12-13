@@ -1,0 +1,26 @@
+{% extends "panel.html" %}
+{% block encabezado %}Gestión de áreas{% endblock %}
+{% block contenido %}
+<a class="boton" href="{{ url_for('admin.area_form') }}">+ Nueva área</a>
+<div class="tabla">
+  <table>
+    <tr><th>Área</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr>
+    {% for a in areas %}
+    <tr>
+      <td>{{ a.nombre }}</td>
+      <td>{{ a.descripcion }}</td>
+      <td><span class="estado {{ 'si' if a.activa else 'no' }}">{{ "Activa" if a.activa else "Inactiva" }}</span></td>
+      <td class="acciones">
+        <a href="{{ url_for('admin.area_form', area_id=a.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('admin.area_eliminar', area_id=a.id) }}" data-confirmar="¿Eliminar el área {{ a.nombre }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="borrar">Eliminar</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No hay áreas.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

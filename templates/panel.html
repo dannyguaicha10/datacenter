@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block clase %}claro{% endblock %}
+{% block cuerpo %}
+<div class="panel">
+  <aside>
+    <div class="marca">Data<span>Center</span></div>
+    <nav>
+      {% macro enlace(ruta, texto, prefijo) %}
+        <a href="{{ url_for(ruta) }}" {% if request.path.startswith(prefijo) %}class="activo"{% endif %}>{{ texto }}</a>
+      {% endmacro %}
+      {{ enlace("home.panel", "Inicio" if g.usuario.rol == "admin" else "Mis áreas", "/panel") }}
+      {% if g.usuario.rol == "admin" %}
+        {{ enlace("admin.areas", "Áreas", "/admin/areas") }}
+        {{ enlace("admin.usuarios", "Usuarios", "/admin/usuarios") }}
+        {{ enlace("admin.codigo", "Generar código", "/admin/codigo") }}
+        {{ enlace("admin.registros", "Registros", "/admin/registros") }}
+      {% endif %}
+    </nav>
+    <form method="post" action="{{ url_for('auth.salir') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="salir">Cerrar sesión</button>
+    </form>
+  </aside>
+  <main>
+    <header>
+      <h1>{% block encabezado %}{% endblock %}</h1>
+      <small>Bienvenido, {{ g.usuario.nombre }}</small>
+    </header>
+    {% include "_mensajes.html" %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+<script>
+  document.querySelectorAll("form[data-confirmar]").forEach((f) =>
+    f.addEventListener("submit", (e) => { if (!confirm(f.dataset.confirmar)) e.preventDefault(); }));
+</script>
+{% endblock %}

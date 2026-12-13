@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión | DataCenter{% endblock %}
+{% block cuerpo %}
+<main class="centro">
+  <form class="tarjeta" method="post" novalidate>
+    <a class="marca" href="{{ url_for('home.portada') }}">Data<span>Center</span></a>
+    <h1>Iniciar sesión</h1>
+    {% include "_mensajes.html" %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="usuario">Usuario</label>
+    <input id="usuario" name="usuario" maxlength="30" autocomplete="username" required autofocus
+           value="{{ request.form.get('usuario', '') }}">
+    <label for="clave">Clave</label>
+    <input id="clave" name="clave" type="password" maxlength="128" autocomplete="current-password" required>
+    <button class="boton">Entrar</button>
+  </form>
+</main>
+{% endblock %}

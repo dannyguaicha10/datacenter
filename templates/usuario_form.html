@@ -1,0 +1,25 @@
+{% extends "panel.html" %}
+{% block encabezado %}{{ "Nuevo usuario" if nuevo else "Editar usuario" }}{% endblock %}
+{% block contenido %}
+<form class="formulario" method="post" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nombre completo <input name="nombre" value="{{ cuenta.nombre or '' }}" minlength="3" maxlength="80" required></label>
+  <label>Usuario <input name="usuario" value="{{ cuenta.usuario or '' }}" pattern="[A-Za-z0-9._\-]{3,30}" title="3 a 30 letras, números, punto o guion" required></label>
+  <label>{{ "Clave" if nuevo else "Clave nueva (vacío = no cambia)" }}
+    <input type="password" name="clave" minlength="8" maxlength="128" autocomplete="new-password" {% if nuevo %}required{% endif %}></label>
+  <label>Rol
+    <select name="rol">
+      <option value="usuario" {% if cuenta.rol == "usuario" %}selected{% endif %}>Usuario</option>
+      <option value="admin" {% if cuenta.rol == "admin" %}selected{% endif %}>Administrador</option>
+    </select></label>
+  <label>Código de tarjeta (obligatorio para usuarios) <input name="tarjeta" value="{{ cuenta.tarjeta or '' }}" maxlength="30"></label>
+  <fieldset>
+    <legend>Áreas permitidas (solo usuarios)</legend>
+    {% for a in areas %}
+    <label class="opcion"><input type="checkbox" name="areas" value="{{ a.id }}" {% if a.id in cuenta.areas %}checked{% endif %}> {{ a.nombre }}</label>
+    {% endfor %}
+  </fieldset>
+  <label class="opcion"><input type="checkbox" name="activo" {% if cuenta.activo %}checked{% endif %}> Cuenta activa</label>
+  <div class="acciones"><button class="boton">Guardar</button><a href="{{ url_for('admin.usuarios') }}">Cancelar</a></div>
+</form>
+{% endblock %}

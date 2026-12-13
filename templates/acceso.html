@@ -1,0 +1,16 @@
+{% extends "panel.html" %}
+{% block encabezado %}Acceso a {{ area.nombre }}{% endblock %}
+{% block contenido %}
+<form class="formulario" method="post" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if paso == "tarjeta" %}
+    <p><b>Paso 1 de 2:</b> valida tu tarjeta.</p>
+    <label>Código de tarjeta <input name="tarjeta" maxlength="30" required autofocus></label>
+    <div class="acciones"><button class="boton">Validar tarjeta</button><a href="{{ url_for('home.panel') }}">Cancelar</a></div>
+  {% else %}
+    <p><b>Paso 2 de 2:</b> escribe el código que te dio el administrador.</p>
+    <label>Código de 4 dígitos <input name="codigo" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autofocus></label>
+    <div class="acciones"><button class="boton">Ingresar</button><a href="{{ url_for('home.panel') }}">Cancelar</a></div>
+  {% endif %}
+</form>
+{% endblock %}

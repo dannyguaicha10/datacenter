@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<main class="portada">
+  <div class="marca">Data<span>Center</span></div>
+  <h1>Control de acceso por áreas<br>con <span>doble validación</span></h1>
+  <p>Tu tarjeta y un código temporal de 4 dígitos protegen cada área.</p>
+  <a class="boton" href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+  <section class="rejilla">
+    <div class="paso"><b>1</b>Inicia sesión</div>
+    <div class="paso"><b>2</b>Valida tu tarjeta</div>
+    <div class="paso"><b>3</b>Ingresa el código</div>
+  </section>
+</main>
+{% endblock %}
