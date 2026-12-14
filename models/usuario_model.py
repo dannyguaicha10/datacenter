@@ -110,7 +110,9 @@ def guardar(usuario_id, datos, clave_cifrada, areas):
 
 def tiene_registros(usuario_id):
     with cursor_bd() as cur:
-        cur.execute("SELECT 1 FROM accesos WHERE usuario_id = %s LIMIT 1", (usuario_id,))
+        cur.execute("SELECT 1 FROM accesos WHERE usuario_id = %s UNION ALL "
+            "SELECT 1 FROM solicitudes WHERE usuario_id = %s LIMIT 1",
+            (usuario_id, usuario_id),)
         return cur.fetchone() is not None
 
 

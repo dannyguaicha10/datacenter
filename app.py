@@ -22,6 +22,8 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
 )
 CSRFProtect(app)
+app.jinja_env.filters["colorpos"] = lambda texto, n: sum(map(ord, texto or "")) % n
+
 app.register_blueprint(auth)
 app.register_blueprint(home)
 app.register_blueprint(admin)

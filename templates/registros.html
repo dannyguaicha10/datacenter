@@ -1,6 +1,54 @@
 {% extends "panel.html" %}
 {% block encabezado %}Registros de acceso{% endblock %}
 {% block contenido %}
+<form class="filtros" method="get">
+  <label>Usuario
+    <input name="usuario" placeholder="Buscar nombre..." value="{{ filtros.usuario }}">
+  </label>
+  <label>Área
+    <select name="area_id">
+      <option value="">Todas</option>
+      {% for a in areas %}
+      <option value="{{ a.id }}" {% if filtros.area_id == a.id|string %}selected{% endif %}>{{ a.nombre }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Desde
+    <input type="date" name="desde" value="{{ filtros.desde }}">
+  </label>
+  <label>Hasta
+    <input type="date" name="hasta" value="{{ filtros.hasta }}">
+  </label>
+  <div class="filtros-acciones">
+    <button class="boton">Filtrar</button>
+    {% if filtros.usuario or filtros.area_id or filtros.desde or filtros.hasta %}
+    <a class="limpiar" href="{{ url_for('admin.registros') }}">Limpiar</a>
+    {% endif %}
+  </div>
+</form>
+
+<h2 class="subtitulo">Solicitudes de código</h2>
+<div class="tabla">
+  <table>
+    <tr><th>Auditoría</th><th>Código entregado</th></tr>
+    {% for s in solicitudes %}
+    <tr>
+      <td>{{ s.usuario }} pidió la validación para {{ s.area }} a las {{ s.fecha.strftime("%H:%M:%S") }} del día {{ s.fecha.strftime("%d/%m/%Y") }}</td>
+      <td>
+        {% if s.atendida %}
+          <span class="estado si">{{ s.atendida.strftime("%H:%M:%S") }}</span>
+        {% else %}
+          <span class="estado pendiente">Sin atender</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="2">Todavía no hay solicitudes.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<h2 class="subtitulo">Intentos de acceso</h2>
 <div class="tabla">
   <table>
     <tr><th>Fecha</th><th>Usuario</th><th>Área</th><th>Resultado</th><th>Luz</th></tr>
@@ -10,7 +58,11 @@
       <td>{{ r.usuario }}</td>
       <td>{{ r.area }}</td>
       <td><span class="estado {{ 'si' if r.concedido else 'no' }}">{{ r.detalle }}</span></td>
-      <td>{{ ("Encendida" if r.encendida else "Apagada") if r.concedido else "—" }}</td>
+      <td>
+        {% if r.concedido %}
+          <span class="estado {{ 'si' if r.encendida else 'no' }}">{{ "Encendida" if r.encendida else "Apagada" }}</span>
+        {% else %}—{% endif %}
+      </td>
     </tr>
     {% else %}
     <tr><td colspan="5">Todavía no hay intentos de acceso.</td></tr>

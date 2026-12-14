@@ -1,18 +1,58 @@
 {% extends "base.html" %}
-{% block titulo %}Iniciar sesión | DataCenter{% endblock %}
+{% block titulo %}Iniciar sesión | AccessCore{% endblock %}
+{% block clase %}oscuro patron{% endblock %}
 {% block cuerpo %}
-<main class="centro">
-  <form class="tarjeta" method="post" novalidate>
-    <a class="marca" href="{{ url_for('home.portada') }}">Data<span>Center</span></a>
-    <h1>Iniciar sesión</h1>
-    {% include "_mensajes.html" %}
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label for="usuario">Usuario</label>
-    <input id="usuario" name="usuario" maxlength="30" autocomplete="username" required autofocus
-           value="{{ request.form.get('usuario', '') }}">
-    <label for="clave">Clave</label>
-    <input id="clave" name="clave" type="password" maxlength="128" autocomplete="current-password" required>
-    <button class="boton">Entrar</button>
-  </form>
+<main class="login-shell">
+  <section class="login-hero">
+    <div class="brand-lockup">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="AccessCore" class="brand-icon">
+      <div>
+        <span class="marca">Access<span>Core</span></span>
+        <small class="brand-sub">DATACENTER SECURITY SUITE</small>
+      </div>
+    </div>
+    <h1>Control de acceso físico y validación en tiempo real.</h1>
+    <p>Arquitectura de doble factor diseñada para proteger salas críticas, racks y zonas restringidas con auditoría continua.</p>
+    <div class="hero-specs">
+      <div class="spec-item">
+        <b>2FA</b>
+        <span>Tarjeta + Código temporal de 4 dígitos</span>
+      </div>
+      <div class="spec-item">
+        <b>60s</b>
+        <span>Ventana de vigencia y control de iluminación</span>
+      </div>
+      <div class="spec-item">
+        <b>24/7</b>
+        <span>Bitácora auditable y bloqueo automático</span>
+      </div>
+    </div>
+    <div class="hero-status">
+      <span class="led-online"></span>
+      <span>Sistema operativo · Conexión segura local</span>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <form class="tarjeta login-card" method="post" autocomplete="off" novalidate>
+      <div class="login-head">
+        <h2>Acceso al sistema</h2>
+        <p>Ingresa tus credenciales autorizadas para continuar.</p>
+      </div>
+      {% include "_mensajes.html" %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="campo">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" maxlength="30" autocomplete="one-time-code"
+               placeholder="Ej. admin" required value="{{ request.form.get('usuario', '') }}">
+      </div>
+      <div class="campo">
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="clave" type="text" maxlength="128" autocomplete="one-time-code"
+               placeholder="••••••••" style="-webkit-text-security: disc;" required>
+      </div>
+      <button class="boton boton-full">Iniciar sesión</button>
+    </form>
+  </section>
 </main>
 {% endblock %}

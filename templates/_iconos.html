@@ -1,0 +1,19 @@
+{% macro icono(nombre) %}
+<svg class="icono" viewBox="0 0 64 64" aria-hidden="true">
+  {% if nombre == "Monitoreo" %}
+    <rect x="6" y="10" width="52" height="34" rx="4" fill="#cfe4ff" stroke="#0b4f9c" stroke-width="4"/>
+    <path d="M27 46h10l3 9H24z M18 55h28v4H18z" fill="#0b4f9c"/>
+  {% elif nombre == "Baterías" %}
+    <rect x="4" y="14" width="56" height="36" rx="6" fill="#14794a"/>
+    <path d="M35 19 23 35h8l-3 11 13-17h-8z" fill="#fff"/>
+  {% elif nombre == "Servidores" %}
+    <g fill="#0b4f9c"><rect x="8" y="8" width="48" height="13" rx="3"/><rect x="8" y="26" width="48" height="13" rx="3"/><rect x="8" y="44" width="48" height="13" rx="3"/></g>
+    <g fill="#fff"><circle cx="16" cy="14.5" r="2.5"/><circle cx="16" cy="32.5" r="2.5"/><circle cx="16" cy="50.5" r="2.5"/></g>
+  {% elif nombre == "Ventilación" %}
+    <circle cx="32" cy="32" r="28" fill="#0b4f9c"/>
+    <g fill="#fff">{% for angulo in [0, 90, 180, 270] %}<path d="M32 29C24 20 27 9 37 9c6 8 3 17-2 21z" transform="rotate({{ angulo }} 32 32)"/>{% endfor %}<circle cx="32" cy="32" r="5"/></g>
+  {% else %}
+    <path d="M32 6 54 14v17c0 14-10 23-22 27C20 54 10 45 10 31V14z" fill="#0b4f9c"/>
+  {% endif %}
+</svg>
+{% endmacro %}

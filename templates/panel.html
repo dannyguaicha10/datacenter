@@ -1,31 +1,64 @@
 {% extends "base.html" %}
+{% from "_avatar.html" import avatar %}
 {% block clase %}claro{% endblock %}
 {% block cuerpo %}
-<div class="panel">
+<div class="panel {{ g.usuario.rol }}">
   <aside>
-    <div class="marca">Data<span>Center</span></div>
+    <div class="sidebar-brand">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="AccessCore" class="sidebar-logo">
+      <div>
+        <div class="marca">Access<span>Core</span></div>
+        <small class="sidebar-tag">{{ "NOC ADMIN" if g.usuario.rol == "admin" else "ACCESO PERSONAL" }}</small>
+      </div>
+    </div>
     <nav>
-      {% macro enlace(ruta, texto, prefijo) %}
-        <a href="{{ url_for(ruta) }}" {% if request.path.startswith(prefijo) %}class="activo"{% endif %}>{{ texto }}</a>
+      {% macro enlace(ruta, texto, prefijo, icono) %}
+        <a href="{{ url_for(ruta) }}" {% if request.path.startswith(prefijo) %}class="activo"{% endif %}>
+          <span class="nav-ico" aria-hidden="true">{{ icono|safe }}</span>
+          <span>{{ texto }}</span>
+        </a>
       {% endmacro %}
-      {{ enlace("home.panel", "Inicio" if g.usuario.rol == "admin" else "Mis áreas", "/panel") }}
+      {{ enlace("home.panel", "Inicio" if g.usuario.rol == "admin" else "Mis áreas", "/panel",
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>') }}
       {% if g.usuario.rol == "admin" %}
-        {{ enlace("admin.areas", "Áreas", "/admin/areas") }}
-        {{ enlace("admin.usuarios", "Usuarios", "/admin/usuarios") }}
-        {{ enlace("admin.codigo", "Generar código", "/admin/codigo") }}
-        {{ enlace("admin.registros", "Registros", "/admin/registros") }}
+        {{ enlace("admin.areas", "Áreas", "/admin/areas",
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><circle cx="8" cy="7" r="1"/><circle cx="8" cy="17" r="1"/></svg>') }}
+        {{ enlace("admin.usuarios", "Usuarios", "/admin/usuarios",
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>') }}
+        {{ enlace("admin.codigo", "Generar código", "/admin/codigo",
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>') }}
+        {{ enlace("admin.registros", "Registros", "/admin/registros",
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>') }}
       {% endif %}
     </nav>
-    <form method="post" action="{{ url_for('auth.salir') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="salir">Cerrar sesión</button>
-    </form>
+    <div class="sidebar-foot">
+      {% if g.usuario.rol != "admin" %}
+        <span class="quien">{{ avatar(g.usuario.nombre) }}{{ g.usuario.nombre }}</span>
+      {% endif %}
+      <form method="post" action="{{ url_for('auth.salir') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="salir">Cerrar sesión</button>
+      </form>
+    </div>
   </aside>
   <main>
-    <header>
-      <h1>{% block encabezado %}{% endblock %}</h1>
-      <small>Bienvenido, {{ g.usuario.nombre }}</small>
+    <header class="topbar">
+      <div>
+        <h1>{% block encabezado %}{% endblock %}</h1>
+        <small class="topbar-sub">AccessCore Security Operations</small>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill-online"><i class="led-online"></i> En línea</span>
+        <span class="reloj" id="reloj-live">--:--:--</span>
+        {% if g.usuario.rol == "admin" %}
+          <span class="quien perfil-chip">{{ avatar(g.usuario.nombre) }}<span>{{ g.usuario.nombre }}</span></span>
+        {% endif %}
+      </div>
     </header>
+    <div id="alerta-solicitud-global" class="aviso pendiente oculto alerta-toast" role="status">
+      <strong>Nueva solicitud de código recibida.</strong>
+      <a href="{{ url_for('admin.codigo') }}">Atender ahora →</a>
+    </div>
     {% include "_mensajes.html" %}
     {% block contenido %}{% endblock %}
   </main>
@@ -33,5 +66,78 @@
 <script>
   document.querySelectorAll("form[data-confirmar]").forEach((f) =>
     f.addEventListener("submit", (e) => { if (!confirm(f.dataset.confirmar)) e.preventDefault(); }));
+  (() => {
+    const r = document.getElementById("reloj-live");
+    if (!r) return;
+    const tick = () => {
+      const d = new Date();
+      r.textContent = d.toLocaleTimeString("es-EC", { hour12: false });
+    };
+    tick();
+    setInterval(tick, 1000);
+  })();
 </script>
+{% if g.usuario.rol == "admin" %}
+<script>
+  (() => {
+    const alerta = document.getElementById("alerta-solicitud-global");
+    let prev = null;
+    let audioCtx = null;
+
+    const prepararAudio = () => {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    document.addEventListener("click", prepararAudio, { once: true });
+
+    const sonar = () => {
+      try {
+        const ctx = prepararAudio();
+        if (!ctx) return;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(880, ctx.currentTime);
+        o.frequency.setValueAtTime(1175, ctx.currentTime + 0.12);
+        g.gain.setValueAtTime(0.25, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.4);
+      } catch (_) {}
+    };
+
+    const revisar = async () => {
+      try {
+        const r = await fetch("{{ url_for('admin.solicitudes') }}");
+        if (!r.ok || r.redirected) return;
+        const html = await r.text();
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html;
+        const actual = Number(tmp.querySelector(".solicitudes")?.dataset.cantidad || 0);
+        const contLocal = document.getElementById("solicitudes");
+        if (contLocal) contLocal.innerHTML = html;
+        if (prev !== null && actual > prev) {
+          sonar();
+          alerta.classList.remove("oculto");
+          setTimeout(() => alerta.classList.add("oculto"), 5000);
+        }
+        prev = actual;
+      } catch (_) {}
+    };
+
+    revisar();
+    setInterval(revisar, 3000);
+  })();
+</script>
+{% endif %}
 {% endblock %}

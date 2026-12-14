@@ -2,20 +2,35 @@
 {% block encabezado %}{{ datos.nombre }}{% endblock %}
 {% block contenido %}
 <div class="dato codigo">
-  <div id="foco" class="foco {{ 'encendido' if datos.segundos }}" data-segundos="{{ datos.segundos }}"></div>
+  <svg id="foco" class="foco {{ 'encendido' if datos.segundos }}" data-segundos="{{ datos.segundos }}" viewBox="0 0 100 130" aria-hidden="true">
+    <g class="rayos" stroke-width="5" stroke-linecap="round">
+      <path d="M50 4v10 M14 18l8 8 M86 18l-8 8 M2 52h11 M98 52H87"/>
+    </g>
+    <path class="vidrio" d="M50 22a30 30 0 0 0-18 54c5 4 7 9 7 14h22c0-5 2-10 7-14a30 30 0 0 0-18-54z"/>
+    <g fill="#5b6b85"><rect x="38" y="93" width="24" height="7" rx="3"/><rect x="38" y="103" width="24" height="7" rx="3"/><rect x="43" y="113" width="14" height="8" rx="4"/></g>
+  </svg>
   <h2 id="estado" role="status"></h2>
+  <div class="barra-tiempo"><div id="barra" class="barra-relleno"></div></div>
   <p id="tiempo"></p>
   <a class="boton" href="{{ url_for('home.panel') }}">Volver a mis áreas</a>
 </div>
 <script>
-  const foco = document.getElementById("foco");
-  const fin = Date.now() + foco.dataset.segundos * 1000;
-  const pintar = () => {
-    const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
-    foco.classList.toggle("encendido", s > 0);
-    document.getElementById("estado").textContent = s ? "Acceso concedido" : "Acceso finalizado";
-    document.getElementById("tiempo").textContent = s ? `La luz se apaga en ${s} s` : "La luz se apagó.";
-  };
-  pintar(); setInterval(pintar, 250);
+  (() => {
+    const foco = document.getElementById("foco");
+    const barra = document.getElementById("barra");
+    const total = Math.max(60, Number(foco.dataset.segundos) || 60);
+    const fin = Date.now() + Number(foco.dataset.segundos) * 1000;
+    const pintar = () => {
+      const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
+      const pct = Math.max(0, Math.min(100, (s / total) * 100));
+      foco.classList.toggle("encendido", s > 0);
+      barra.style.width = pct + "%";
+      barra.classList.toggle("warn", s > 0 && s <= 15);
+      barra.classList.toggle("err", s === 0);
+      document.getElementById("estado").textContent = s ? "Acceso concedido" : "Acceso finalizado";
+      document.getElementById("tiempo").textContent = s ? `La luz se apaga en ${s} s` : "La luz se apagó.";
+    };
+    pintar(); setInterval(pintar, 250);
+  })();
 </script>
 {% endblock %}

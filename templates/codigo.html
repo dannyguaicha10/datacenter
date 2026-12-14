@@ -1,32 +1,31 @@
 {% extends "panel.html" %}
 {% block encabezado %}Generar código{% endblock %}
 {% block contenido %}
+<h2 class="subtitulo">Solicitudes pendientes</h2>
+<div id="solicitudes">{% include "_solicitudes.html" %}</div>
 {% if generado %}
 <div class="dato codigo">
   <p>Entrega este código a <b>{{ generado.usuario }}</b> para <b>{{ generado.area }}</b></p>
   <strong>{{ generado.numero }}</strong>
+  <div class="barra-tiempo"><div id="barra" class="barra-relleno"></div></div>
   <p id="tiempo" data-segundos="{{ generado.segundos }}"></p>
 </div>
 <script>
-  const t = document.getElementById("tiempo");
-  const fin = Date.now() + t.dataset.segundos * 1000;
-  const pintar = () => {
-    const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
-    t.textContent = s ? `Vence en ${s} s` : "Código vencido";
-  };
-  pintar(); setInterval(pintar, 250);
+  (() => {
+    const t = document.getElementById("tiempo");
+    const barra = document.getElementById("barra");
+    const total = Math.max(60, Number(t.dataset.segundos) || 60);
+    const fin = Date.now() + Number(t.dataset.segundos) * 1000;
+    const pintar = () => {
+      const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
+      const pct = Math.max(0, Math.min(100, (s / total) * 100));
+      barra.style.width = pct + "%";
+      barra.classList.toggle("warn", s > 0 && s <= 15);
+      barra.classList.toggle("err", s === 0);
+      t.textContent = s ? `Vence en ${s} s` : "Código vencido";
+    };
+    pintar(); setInterval(pintar, 250);
+  })();
 </script>
 {% endif %}
-<form class="formulario" method="post">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Usuario y área
-    <select name="permiso" required>
-      <option value="">Elige…</option>
-      {% for p in permisos %}
-      <option value="{{ p.usuario_id }}-{{ p.area_id }}">{{ p.usuario }} → {{ p.area }}</option>
-      {% endfor %}
-    </select></label>
-  <div><button class="boton">Generar código</button></div>
-  {% if not permisos %}<p>Primero crea un usuario y asígnale un área.</p>{% endif %}
-</form>
 {% endblock %}

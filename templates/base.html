@@ -3,11 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}DataCenter{% endblock %}</title>
+  <title>{% block titulo %}AccessCore | Control de Acceso Datacenter{% endblock %}</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
 </head>
 <body class="{% block clase %}oscuro{% endblock %}">
+  <div id="cargador" class="cargador" aria-hidden="true">
+    <div class="cargador-box">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" class="cargador-logo">
+      <div class="cargador-texto">
+        <strong>Access<span>Core</span></strong>
+        <small>SINCRONIZANDO NODO...</small>
+      </div>
+      <div class="cargador-barra"><span></span></div>
+    </div>
+  </div>
   {% block cuerpo %}{% endblock %}
+  <script>
+    (() => {
+      const c = document.getElementById("cargador");
+      const ocultar = () => setTimeout(() => c.classList.add("oculto"), 320);
+      window.addEventListener("DOMContentLoaded", ocultar);
+      window.addEventListener("pageshow", () => c.classList.add("oculto"));
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("a[href]");
+        if (a && a.origin === location.origin && !a.target && !e.ctrlKey && !e.metaKey) {
+          c.classList.remove("oculto");
+        }
+      });
+      document.addEventListener("submit", (e) => {
+        if (!e.defaultPrevented) c.classList.remove("oculto");
+      });
+    })();
+  </script>
 </body>
 </html>

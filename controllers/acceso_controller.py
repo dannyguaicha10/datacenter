@@ -5,7 +5,7 @@ from flask import session
 
 from models import acceso_model
 
-SEGUNDOS_FLUJO = 180
+SEGUNDOS_FLUJO = 300
 BLOQUEADO = "Demasiados intentos fallidos. Espera 5 minutos."
 
 

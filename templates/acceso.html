@@ -1,6 +1,17 @@
 {% extends "panel.html" %}
 {% block encabezado %}Acceso a {{ area.nombre }}{% endblock %}
 {% block contenido %}
+{% if paso == "codigo" %}
+<form class="formulario solicitud" method="post" action="{{ url_for('acceso.solicitar', area_id=area.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if solicitud %}
+    <p role="status">Solicitud enviada a las <b>{{ solicitud.fecha.strftime("%H:%M:%S") }}</b>. El administrador te dará el código.</p>
+  {% else %}
+    <p>Tarjeta validada. Pide tu código al administrador.</p>
+    <div><button class="boton">Solicitar código</button></div>
+  {% endif %}
+</form>
+{% endif %}
 <form class="formulario" method="post" autocomplete="off">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if paso == "tarjeta" %}
@@ -8,7 +19,7 @@
     <label>Código de tarjeta <input name="tarjeta" maxlength="30" required autofocus></label>
     <div class="acciones"><button class="boton">Validar tarjeta</button><a href="{{ url_for('home.panel') }}">Cancelar</a></div>
   {% else %}
-    <p><b>Paso 2 de 2:</b> escribe el código que te dio el administrador.</p>
+    <p><b>Paso 2 de 2:</b> escribe el código de 4 dígitos.</p>
     <label>Código de 4 dígitos <input name="codigo" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autofocus></label>
     <div class="acciones"><button class="boton">Ingresar</button><a href="{{ url_for('home.panel') }}">Cancelar</a></div>
   {% endif %}

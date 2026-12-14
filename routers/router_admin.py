@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 
 from controllers import area_controller, usuario_controller
 from controllers.auth_controller import admin_requerido
@@ -79,19 +79,45 @@ def usuario_eliminar(usuario_id):
 @admin.route("/codigo", methods=["GET", "POST"])
 def codigo():
     permisos = acceso_model.permisos()
-    generado = None
     if request.method == "POST":
         elegido = request.form.get("permiso", "")
         # Solo se acepta un par usuario-área que exista de verdad
         for p in permisos:
             if elegido == f"{p['usuario_id']}-{p['area_id']}":
-                numero = acceso_model.crear_codigo(p["usuario_id"], p["area_id"])
-                generado = {**p, "numero": numero, "segundos": acceso_model.MINUTOS_CODIGO * 60}
-        if not generado:
+                session["codigo_id"] = acceso_model.crear_codigo(p["usuario_id"], p["area_id"])
+                break
+        else:
             flash("Elige un usuario y un área de la lista.", "error")
-    return render_template("codigo.html", permisos=permisos, generado=generado)
+        return redirect(url_for("admin.codigo"))
+    generado = None
+    if "codigo_id" in session:
+        generado = acceso_model.codigo_vigente(session["codigo_id"])
+    return render_template(
+        "codigo.html",
+        permisos=permisos,
+        generado=generado,
+        solicitudes=acceso_model.solicitudes_pendientes(),
+    )
+
+
+@admin.route("/solicitudes")
+def solicitudes():
+    """Fragmento que la pantalla del administrador consulta cada pocos segundos."""
+    return render_template("_solicitudes.html", solicitudes=acceso_model.solicitudes_pendientes())
 
 
 @admin.route("/registros")
 def registros():
-    return render_template("registros.html", registros=acceso_model.registros())
+    filtros = {
+        "usuario": request.args.get("usuario", "").strip(),
+        "area_id": request.args.get("area_id", "").strip(),
+        "desde": request.args.get("desde", "").strip(),
+        "hasta": request.args.get("hasta", "").strip(),
+    }
+    return render_template(
+        "registros.html",
+        registros=acceso_model.registros(filtros),
+        solicitudes=acceso_model.historial_solicitudes(filtros),
+        areas=area_model.listar(),
+        filtros=filtros,
+    )

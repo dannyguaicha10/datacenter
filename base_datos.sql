@@ -57,3 +57,13 @@ INSERT IGNORE INTO areas (nombre, descripcion) VALUES
   ('Baterías', 'Respaldo de energía'),
   ('Servidores', 'Procesamiento y almacenamiento'),
   ('Ventilación', 'Control de temperatura');
+
+CREATE TABLE IF NOT EXISTS solicitudes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NOT NULL,
+  area_id INT NOT NULL,
+  fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  atendida DATETIME NULL,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+  FOREIGN KEY (area_id) REFERENCES areas(id) ON DELETE CASCADE
+);

@@ -1,0 +1,5 @@
+{% macro avatar(nombre) %}
+{% set colores = ["#0b4f9c", "#14794a", "#9c2b0b", "#6b3fa0", "#1668d8", "#b5790b"] %}
+{% set iniciales = (nombre.split() | map("first") | join(""))[:2] | upper %}
+<span class="avatar" style="background:{{ colores[nombre | colorpos(colores | length)] }}">{{ iniciales }}</span>
+{% endmacro %}

@@ -1,0 +1,22 @@
+{% from "_avatar.html" import avatar %}
+<div class="tabla solicitudes" data-cantidad="{{ solicitudes | length }}">
+  <table>
+    {% for s in solicitudes %}
+    <tr>
+      <td>
+        <div class="con-avatar">{{ avatar(s.usuario) }}<span><b>{{ s.usuario }}</b> pide código para <b>{{ s.area }}</b><br>
+        <small>{{ s.fecha.strftime("%d/%m/%Y %H:%M:%S") }}</small></span></div>
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('admin.codigo') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="permiso" value="{{ s.usuario_id }}-{{ s.area_id }}">
+          <button class="boton">Generar código</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td>No hay solicitudes pendientes.</td></tr>
+    {% endfor %}
+  </table>
+</div>

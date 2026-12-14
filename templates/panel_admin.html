@@ -1,9 +1,170 @@
 {% extends "panel.html" %}
-{% block encabezado %}Panel del administrador{% endblock %}
+{% block encabezado %}Centro de Control{% endblock %}
 {% block contenido %}
-<section class="rejilla">
-  <div class="dato"><strong>{{ resumen.usuarios }}</strong>Usuarios</div>
-  <div class="dato"><strong>{{ resumen.areas }}</strong>Áreas</div>
-  <div class="dato"><strong>{{ resumen.accesos }}</strong>Intentos de acceso</div>
+{% set pct_ok = ((resumen.concedidos * 100) // resumen.accesos) if resumen.accesos else 0 %}
+
+<section class="rejilla kpi-grid">
+  <a class="dato enlace-dato kpi-azul" href="{{ url_for('admin.usuarios') }}">
+    <div class="kpi-top">
+      <span class="kpi-label">Usuarios</span>
+      <span class="kpi-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      </span>
+    </div>
+    <strong>{{ resumen.usuarios }}</strong>
+    <small class="kpi-sub">{{ resumen.usuarios_activos }} activos · {{ resumen.bloqueados }} bloqueados</small>
+  </a>
+
+  <a class="dato enlace-dato kpi-cyan" href="{{ url_for('admin.areas') }}">
+    <div class="kpi-top">
+      <span class="kpi-label">Áreas del Datacenter</span>
+      <span class="kpi-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg>
+      </span>
+    </div>
+    <strong>{{ resumen.areas }}</strong>
+    <small class="kpi-sub">{{ resumen.areas_activas }} activas · {{ resumen.luces_activas }} luz en vivo</small>
+  </a>
+
+  <a class="dato enlace-dato {{ 'dato-alerta' if resumen.pendientes else 'kpi-verde' }}" href="{{ url_for('admin.codigo') }}">
+    <div class="kpi-top">
+      <span class="kpi-label">Solicitudes pendientes</span>
+      <span class="kpi-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+    </div>
+    <strong>{{ resumen.pendientes }}</strong>
+    <small class="kpi-sub">{{ "Requiere emisión de código" if resumen.pendientes else "Cola despejada" }}</small>
+  </a>
+
+  <a class="dato enlace-dato kpi-indigo" href="{{ url_for('admin.registros') }}">
+    <div class="kpi-top">
+      <span class="kpi-label">Intentos de acceso</span>
+      <span class="kpi-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </span>
+    </div>
+    <strong>{{ resumen.accesos }}</strong>
+    <small class="kpi-sub">{{ resumen.concedidos }} concedidos · {{ resumen.denegados }} denegados</small>
+  </a>
 </section>
+
+<section class="dash-grid">
+  <div class="bloque">
+    <div class="bloque-head">
+      <div>
+        <h2>Estado de zonas</h2>
+        <small class="bloque-sub">Monitoreo de racks, permisos y luz activa</small>
+      </div>
+      <a class="ver-mas" href="{{ url_for('admin.areas') }}">Gestionar →</a>
+    </div>
+    <div class="lista-areas">
+      {% for a in areas %}
+      <a class="area-fila {{ 'area-luz' if a.luz_activa }}" href="{{ url_for('admin.registros', area_id=a.id) }}">
+        <div class="area-info">
+          <span class="rack-mini" aria-hidden="true"><span></span><span></span></span>
+          <div>
+            <b>{{ a.nombre }}</b>
+            <small>{{ a.usuarios }} autorizados · {{ a.accesos }} registros</small>
+          </div>
+        </div>
+        <div class="area-tags">
+          {% if a.luz_activa %}
+            <span class="estado si"><i class="punto-luz"></i> Luz activa</span>
+          {% else %}
+            <span class="estado {{ 'si' if a.activa else 'no' }}">{{ "Activa" if a.activa else "Inactiva" }}</span>
+          {% endif %}
+        </div>
+      </a>
+      {% else %}
+      <p class="vacio">No hay áreas registradas.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bloque">
+    <div class="bloque-head">
+      <div>
+        <h2>Salud de seguridad</h2>
+        <small class="bloque-sub">Proporción de accesos válidos vs. denegados</small>
+      </div>
+      <a class="ver-mas" href="{{ url_for('admin.registros') }}">Historial completo →</a>
+    </div>
+
+    <div class="ratio-card">
+      <div class="ratio-info">
+        <span>Tasa de autorización</span>
+        <b>{{ pct_ok }}%</b>
+      </div>
+      <div class="barra-ratio" aria-label="Proporción de accesos concedidos">
+        <div style="width: {{ pct_ok }}%"></div>
+      </div>
+      <div class="ratio-legend">
+        <span><i class="dot-ok"></i> {{ resumen.concedidos }} concedidos</span>
+        <span><i class="dot-err"></i> {{ resumen.denegados }} denegados</span>
+      </div>
+    </div>
+
+    <div class="bloque-head" style="margin-top:20px;">
+      <h2>Actividad reciente</h2>
+      <div class="controles-mini">
+        <input type="search" id="buscar-mov" class="buscar-mini" placeholder="Filtrar usuario o área...">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab activo" data-filtro="todos">Todos</button>
+          <button type="button" class="tab" data-filtro="ok">OK</button>
+          <button type="button" class="tab" data-filtro="no">Denegados</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabla-mini">
+      <table>
+        <thead>
+          <tr><th>Hora</th><th>Usuario</th><th>Área</th><th>Resultado</th></tr>
+        </thead>
+        <tbody id="movs-body">
+          {% for m in movimientos %}
+          <tr data-tipo="{{ 'ok' if m.concedido else 'no' }}" data-texto="{{ (m.usuario ~ ' ' ~ m.area ~ ' ' ~ m.detalle)|lower }}">
+            <td class="mono">{{ m.fecha.strftime("%H:%M") }}</td>
+            <td><b>{{ m.usuario }}</b></td>
+            <td>{{ m.area }}</td>
+            <td><span class="estado {{ 'si' if m.concedido else 'no' }}">{{ m.detalle }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="vacio">Todavía no hay movimientos registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const botones = document.querySelectorAll(".tab[data-filtro]");
+    const buscador = document.getElementById("buscar-mov");
+    const filas = document.querySelectorAll("#movs-body tr[data-tipo]");
+    let filtroTipo = "todos";
+
+    const aplicar = () => {
+      const q = (buscador?.value || "").trim().toLowerCase();
+      filas.forEach((tr) => {
+        const okTipo = filtroTipo === "todos" || tr.dataset.tipo === filtroTipo;
+        const okTexto = !q || (tr.dataset.texto || "").includes(q);
+        tr.style.display = (okTipo && okTexto) ? "" : "none";
+      });
+    };
+
+    botones.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        botones.forEach((b) => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        filtroTipo = btn.dataset.filtro;
+        aplicar();
+      });
+    });
+
+    if (buscador) buscador.addEventListener("input", aplicar);
+  })();
+</script>
 {% endblock %}
